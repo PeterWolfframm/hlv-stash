@@ -1,0 +1,25 @@
+---
+import { Icon } from "astro-icon/components";
+import { getLocaleUrl, useTranslations } from "@utils/i18n";
+import type { CollectionEntry } from "astro:content";
+import { getReadingTime } from '@utils/reading-time';
+
+interface Props {
+  entry: CollectionEntry<'notes'>;
+  locale: string;
+}
+
+const { entry, locale } = Astro.props as Props;
+const t = useTranslations(locale);
+---
+
+<article class="border-b border-stone-300 pb-8 last:border-0 dark:border-stone-700">
+  <a href={getLocaleUrl('notes/' + entry.id.split('/').slice(-1)[0], locale)} class="group block no-underline">
+    <h2 class="text-text dark:text-text-dark group-hover:text-primary mb-2 text-xl font-semibold">{entry.data.title}</h2>
+    {entry.data.excerpt && <p class="mb-3 text-stone-600 dark:text-stone-400">{entry.data.excerpt}</p>}
+    <p class="flex items-center gap-1 text-xs text-stone-500">
+      <Icon name="heroicons:clock" class="h-3 w-3" />
+      {getReadingTime(entry.body) + ' ' + t('labels.min-read')}
+    </p>
+  </a>
+</article>

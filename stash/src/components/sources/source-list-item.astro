@@ -1,0 +1,25 @@
+---
+import { Icon } from "astro-icon/components";
+import { getLocaleUrl, useTranslations } from "@utils/i18n";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  entry: CollectionEntry<'sources'>;
+  locale: string;
+}
+
+const { entry, locale } = Astro.props as Props;
+const t = useTranslations(locale);
+---
+
+<article class="border-b border-stone-300 pb-8 last:border-0 dark:border-stone-700">
+  <a href={getLocaleUrl('sources/' + entry.id.split('/').slice(-1)[0], locale)} class="group block no-underline">
+    <h2 class="text-text dark:text-text-dark group-hover:text-primary mb-2 flex items-start gap-2 text-xl font-semibold">
+      <span>{entry.data.title}</span>
+      <Icon name="heroicons:arrow-top-right-on-square" class="text-primary mt-1 h-4 w-4 shrink-0 opacity-70" />
+    </h2>
+    {entry.data.excerpt && <p class="mb-2 text-stone-600 dark:text-stone-400">{entry.data.excerpt}</p>}
+    <p class="text-primary truncate text-sm">{entry.data.url}</p>
+    <p class="mt-2 text-xs text-stone-500">{t('labels.continue-reading')}</p>
+  </a>
+</article>

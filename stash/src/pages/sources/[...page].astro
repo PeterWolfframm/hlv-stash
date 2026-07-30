@@ -1,0 +1,42 @@
+---
+import Layout from "@layouts/default.astro";
+import Headline from "@components/headline.astro";
+import SourceListItem from "@components/sources/source-list-item.astro";
+import Pagination from "@components/blog/pagination.astro";
+import { useTranslations } from "@utils/i18n";
+import { themeConfig } from '~/theme.config';
+import { sortByFeaturedThenDate } from "@utils/blog";
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from "astro:content";
+import type { PaginateFunction } from 'astro';
+
+export async function getStaticPaths({ paginate }: { paginate: PaginateFunction }) {
+  const allSources = sortByFeaturedThenDate(
+    await getCollection('sources', ({ id, data }) => !data.draft && id.startsWith(themeConfig.i18n.defaultLocale + '/')),
+  ) as CollectionEntry<'sources'>[];
+  return paginate(allSources, { pageSize: themeConfig.articles?.entriesPerPage || 10 });
+}
+
+const locale = themeConfig.i18n.defaultLocale;
+const t = useTranslations(locale);
+const { page } = Astro.props;
+const allSources = page.data as CollectionEntry<'sources'>[];
+const numberofPages = Math.ceil(page.total / page.size);
+---
+
+<Layout title={t('pages.sources.title') + (page.currentPage > 1 ? ' | ' + t('labels.page') + ' ' + page.currentPage : '')} noi18n={page.currentPage > 1} {locale}>
+  <Headline text={t('pages.sources.title') + (page.currentPage > 1 ? ': ' + t('labels.page') + ' ' + page.currentPage : '')} />
+  {numberofPages > 1 && page.currentPage > 1 && <Pagination {page} {locale} class="mt-4 mb-14" />}
+  {
+    allSources.length > 0 ? (
+      <div class="flex flex-col gap-8">
+        {allSources.map((entry) => (
+          <SourceListItem {entry} {locale} />
+        ))}
+      </div>
+    ) : (
+      <div class="my-20 text-xl font-semibold italic">{t('labels.no-entries')}...</div>
+    )
+  }
+  {numberofPages > 1 && <Pagination {page} {locale} />}
+</Layout>

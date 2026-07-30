@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+backend:
+  name: github
+  repo: pete/happylittleventures
+  branch: main
+  # Deploy an OAuth proxy and set base_url — see https://sveltiacms.app/en/docs/start
+  # base_url: https://your-auth-worker.example.com
+
+media_folder: src/images/content
+public_folder: /images/content
+
+collections:
+  - name: articles
+    label: Articles
+    label_singular: Article
+    folder: src/content/articles/en
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: Publish Date, name: publishDate, widget: datetime }
+      - { label: Draft, name: draft, widget: boolean, default: false }
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Title, name: title, widget: string }
+      - { label: Excerpt, name: excerpt, widget: text, required: false }
+      - label: Categories
+        name: categories
+        widget: list
+        required: false
+        field: { label: Category, name: category, widget: select, options: [music, records, tech, business, society, politics] }
+      - label: Tags
+        name: tags
+        widget: list
+        required: false
+        field: { label: Tag, name: tag, widget: string }
+      - { label: Body, name: body, widget: markdown }
+
+  - name: notes
+    label: Notes
+    label_singular: Note
+    folder: src/content/notes/en
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: Publish Date, name: publishDate, widget: datetime }
+      - { label: Draft, name: draft, widget: boolean, default: false }
+      - { label: Title, name: title, widget: string }
+      - { label: Excerpt, name: excerpt, widget: text, required: false }
+      - label: Tags
+        name: tags
+        widget: list
+        required: false
+        field: { label: Tag, name: tag, widget: string }
+      - { label: Body, name: body, widget: markdown }
+
+  - name: sources
+    label: Sources
+    label_singular: Source
+    folder: src/content/sources/en
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: frontmatter
+    fields:
+      - { label: Publish Date, name: publishDate, widget: datetime }
+      - { label: Draft, name: draft, widget: boolean, default: false }
+      - { label: Title, name: title, widget: string }
+      - { label: URL, name: url, widget: string }
+      - { label: Excerpt, name: excerpt, widget: text, required: false }
+      - label: Tags
+        name: tags
+        widget: list
+        required: false
+        field: { label: Tag, name: tag, widget: string }
+      - { label: Commentary, name: body, widget: markdown, required: false }

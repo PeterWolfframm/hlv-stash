@@ -1,0 +1,30 @@
+---
+import "@styles/long-text-content.css";
+import Layout from "@layouts/default.astro";
+import Headline from "@components/headline.astro";
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from "astro:content";
+import { themeConfig } from '~/theme.config';
+import { useTranslations, getLocaleUrl } from "@utils/i18n";
+
+export async function getStaticPaths() {
+  const entries = await getCollection('notes', ({ id, data }) => !data.draft && id.startsWith(themeConfig.i18n.defaultLocale + '/'));
+  return entries.map((entry) => ({ params: { note: entry.id.split('/')[1] || undefined } }));
+}
+
+const locale = themeConfig.i18n.defaultLocale;
+const t = useTranslations(locale);
+const entry = (await getEntry('notes', locale + '/' + Astro.params.note)) as CollectionEntry<'notes'> | undefined;
+
+if (!entry) return Astro.rewrite('/404_dynamic');
+
+const { Content } = await render(entry);
+---
+
+<Layout title={entry.data.title} description={entry.data.excerpt} header={{ button: { text: t('labels.back-all-notes'), href: getLocaleUrl('notes', locale) }, fixed: true }} {locale}>
+  <article class="long-text-content mx-auto max-w-3xl">
+    <Headline text={entry.data.title} class="pb-6" />
+    {entry.data.excerpt && <p class="mb-8 text-lg text-stone-600 dark:text-stone-400">{entry.data.excerpt}</p>}
+    <Content />
+  </article>
+</Layout>

@@ -1,0 +1,37 @@
+---
+import "@styles/long-text-content.css";
+import { Icon } from "astro-icon/components";
+import Layout from "@layouts/default.astro";
+import Headline from "@components/headline.astro";
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from "astro:content";
+import { themeConfig } from '~/theme.config';
+import { useTranslations, getLocaleUrl } from "@utils/i18n";
+
+export async function getStaticPaths() {
+  const entries = await getCollection('sources', ({ id, data }) => !data.draft && id.startsWith(themeConfig.i18n.defaultLocale + '/'));
+  return entries.map((entry) => ({ params: { source: entry.id.split('/')[1] || undefined } }));
+}
+
+const locale = themeConfig.i18n.defaultLocale;
+const t = useTranslations(locale);
+const entry = (await getEntry('sources', locale + '/' + Astro.params.source)) as CollectionEntry<'sources'> | undefined;
+
+if (!entry) return Astro.rewrite('/404_dynamic');
+
+const { Content } = await render(entry);
+---
+
+<Layout title={entry.data.title} description={entry.data.excerpt} header={{ button: { text: t('labels.back-all-sources'), href: getLocaleUrl('sources', locale) }, fixed: true }} {locale}>
+  <article class="long-text-content mx-auto max-w-3xl">
+    <Headline text={entry.data.title} class="pb-4" />
+    <p class="mb-8">
+      <a href={entry.data.url} class="external-link inline-flex items-center gap-2 text-lg font-medium" target="_blank" rel="noopener noreferrer">
+        {entry.data.url}
+        <Icon name="heroicons:arrow-top-right-on-square" class="h-5 w-5" />
+      </a>
+    </p>
+    {entry.data.excerpt && <p class="mb-8 text-lg text-stone-600 dark:text-stone-400">{entry.data.excerpt}</p>}
+    <Content />
+  </article>
+</Layout>

@@ -1,0 +1,23 @@
+---
+import "@styles/long-text-content.css";
+import Layout from "@layouts/default.astro";
+import Headline from "@components/headline.astro";
+import { useTranslations } from "@utils/i18n";
+import { themeConfig } from '~/theme.config';
+
+const locale = themeConfig.i18n.defaultLocale;
+const t = useTranslations(locale);
+---
+
+<Layout title={t('pages.about.title')} description={t('pages.about.description')}>
+  <div class="long-text-content mx-auto max-w-3xl">
+    <Headline text={t('pages.about.title')} class="pb-6" />
+    <p class="mb-6 text-lg text-stone-600 dark:text-stone-300">
+      <strong>Stash</strong> is a personal blog by Happy Little Ventures — writing on music and records, technology, business, society, and politics.
+    </p>
+    <p>
+      Long-form pieces live in the <a href="/blog">blog</a>. Shorter thoughts go in <a href="/notes">notes</a>. Worthwhile links and references are collected as <a href="/sources">sources</a>.
+    </p>
+    <p class="mt-6 text-sm text-stone-500">Content is edited via Sveltia CMS and published as static pages.</p>
+  </div>
+</Layout>

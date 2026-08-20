@@ -1,6 +1,5 @@
 ---
 import Layout from "@layouts/default.astro";
-import Headline from "@components/headline.astro";
 import List from "@components/blog/list.astro";
 import NoteListItem from "@components/notes/note-list-item.astro";
 import SourceListItem from "@components/sources/source-list-item.astro";
@@ -15,50 +14,101 @@ const t = useTranslations(locale);
 
 const articles = sortArticleList(
   (await getCollection('articles', ({ id, data }) => !data.draft && id.startsWith(locale + '/'))) as CollectionEntry<'articles'>[],
-).slice(0, 3);
+).slice(0, 6);
 
 const notes = sortByFeaturedThenDate(
   (await getCollection('notes', ({ id, data }) => !data.draft && id.startsWith(locale + '/'))) as CollectionEntry<'notes'>[],
-).slice(0, 3);
+).slice(0, 6);
 
 const sources = sortByFeaturedThenDate(
   (await getCollection('sources', ({ id, data }) => !data.draft && id.startsWith(locale + '/'))) as CollectionEntry<'sources'>[],
-).slice(0, 3);
+).slice(0, 6);
 ---
 
-<Layout title={t('pages.home.title')} description={t('pages.home.description')} {locale}>
-  <div class="mx-auto max-w-5xl">
-    <Headline text={t('pages.home.title')} class="pb-4" />
-    <p class="mb-14 max-w-2xl text-lg text-stone-600 dark:text-stone-300">{t('pages.home.intro')}</p>
+<Layout title={t('pages.home.title')} description={t('pages.home.description')} {locale} noContainer>
+  <section class="home-hero relative overflow-hidden px-7 pt-19 pb-16">
+    <div
+      aria-hidden="true"
+      class="home-hero-fan absolute inset-0 md:inset-auto md:top-0 md:right-0 md:bottom-0 md:w-[30%]"
+      style="background:conic-gradient(from 270deg at 100% 100%,#4A3FCB 0deg,#4A3FCB 18deg,#D62828 18deg,#D62828 36deg,#EF5DA8 36deg,#EF5DA8 54deg,#F2994A 54deg,#F2994A 72deg,#F4C430 72deg,#F4C430 90deg,transparent 90deg,transparent 360deg)"
+    >
+    </div>
+    <div class="relative mx-auto flex max-w-[1120px] flex-wrap items-end gap-5">
+      <div class="min-w-[260px] flex-1">
+        <h1 class="home-hero-title font-headline text-text dark:text-text-dark text-[clamp(3.25rem,9vw,6.5rem)] leading-[0.94] font-extrabold tracking-[-2px] italic">
+          happy little<br />
+          <span class="text-primary dark:text-accent-yellow">ventures</span>
+        </h1>
+        <p class="home-hero-copy text-muted dark:text-muted-dark mt-5 max-w-[30rem] text-[17px] leading-[1.55]">{t('pages.home.intro')}</p>
+        <div class="border-text dark:border-text-dark bg-surface dark:bg-surface-dark text-text dark:text-text-dark mt-[26px] inline-block rounded-full border-[2.5px] px-4 py-[9px] font-mono text-xs font-bold tracking-[1px] uppercase shadow-[4px_4px_0_var(--color-accent-pink)]">
+          Vol. 01 — Est. 2026
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <div class="mx-auto max-w-[1120px] px-7 pb-16">
     <section class="mb-16">
       <div class="mb-6 flex items-end justify-between gap-4">
-        <h2 class="text-2xl font-bold">{t('pages.home.latest-articles')}</h2>
+        <h2 class="font-headline text-2xl font-bold">{t('pages.home.latest-articles')}</h2>
         <a href={getLocaleUrl('blog', locale)} class="text-sm no-underline">{t('pages.home.view-all')}</a>
       </div>
-      {articles.length > 0 ? <List entries={articles} {locale} firstBig={true} /> : <p class="text-stone-500 italic">{t('labels.no-entries')}...</p>}
+      {articles.length > 0 ? <List entries={articles} {locale} /> : <p class="text-muted dark:text-muted-dark italic">{t('labels.no-entries')}...</p>}
     </section>
 
     <section class="mb-16">
       <div class="mb-6 flex items-end justify-between gap-4">
-        <h2 class="text-2xl font-bold">{t('pages.home.latest-notes')}</h2>
+        <h2 class="font-headline text-2xl font-bold">{t('pages.home.latest-notes')}</h2>
         <a href={getLocaleUrl('notes', locale)} class="text-sm no-underline">{t('pages.home.view-all')}</a>
       </div>
-      <div class="flex flex-col gap-8">
+      <div class="flex flex-col">
         {notes.map((entry) => <NoteListItem {entry} {locale} />)}
-        {notes.length === 0 && <p class="text-stone-500 italic">{t('labels.no-entries')}...</p>}
+        {notes.length === 0 && <p class="text-muted dark:text-muted-dark italic">{t('labels.no-entries')}...</p>}
       </div>
     </section>
 
     <section>
       <div class="mb-6 flex items-end justify-between gap-4">
-        <h2 class="text-2xl font-bold">{t('pages.home.latest-sources')}</h2>
+        <h2 class="font-headline text-2xl font-bold">{t('pages.home.latest-sources')}</h2>
         <a href={getLocaleUrl('sources', locale)} class="text-sm no-underline">{t('pages.home.view-all')}</a>
       </div>
-      <div class="flex flex-col gap-8">
+      <div class="flex flex-col">
         {sources.map((entry) => <SourceListItem {entry} {locale} />)}
-        {sources.length === 0 && <p class="text-stone-500 italic">{t('labels.no-entries')}...</p>}
+        {sources.length === 0 && <p class="text-muted dark:text-muted-dark italic">{t('labels.no-entries')}...</p>}
       </div>
     </section>
   </div>
 </Layout>
+
+<style>
+  @reference "../styles/tailwind.config.css";
+
+  /*
+   * Mobile overlay: the fan is full-bleed and copy sits on top of it.
+   * Stroke is painted behind the fill so glyph interiors stay the fill color
+   * while a page-background halo separates type from the stripes.
+   */
+  @media (max-width: 767px) {
+    .home-hero-title,
+    .home-hero-copy {
+      -webkit-text-stroke: 0.12em var(--color-background);
+      paint-order: stroke fill;
+      text-shadow: 0 0 0.18em var(--color-background);
+    }
+
+    .home-hero-copy {
+      -webkit-text-stroke-width: 0.18em;
+      color: var(--color-text);
+    }
+
+    :global(html.dark) .home-hero-title,
+    :global(html.dark) .home-hero-copy {
+      -webkit-text-stroke-color: var(--color-background-dark);
+      text-shadow: 0 0 0.18em var(--color-background-dark);
+    }
+
+    :global(html.dark) .home-hero-copy {
+      color: var(--color-text-dark);
+    }
+  }
+</style>
